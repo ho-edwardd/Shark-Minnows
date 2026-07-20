@@ -1,0 +1,8 @@
+[project]
+name = "shark-minnows"
+version = "0.1.0"
+description = "Shark and minnows movement/training visualization"
+requires-python = ">=3.11"
+dependencies = [
+    "pygame>=2.6.1",
+]
