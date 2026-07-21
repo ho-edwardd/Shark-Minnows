@@ -7,7 +7,11 @@ A pygame-based movement/training visualization simulating a shark and minnows.
 ```
 Shark-Minnows/
   config.py
-  entities.py
+  entities/
+    __init__.py
+    shark.py
+    targets.py
+    minnows.py
   game.py
   viz/
     __init__.py
@@ -22,9 +26,13 @@ Shark-Minnows/
 ```
 
 - **`config.py`** — Global constants: window size, background color, target FPS, and RNG seed. Central place to tune simulation-wide settings.
-- **`entities.py`** — Simulation state and behavior for each creature (e.g. `Shark`: position, heading, movement, wandering, wall-bouncing). No rendering or I/O — pure data/logic.
+- **`entities/`** — Simulation state and behavior for each creature/object, split one class per file. No rendering or I/O — pure data/logic.
+  - **`shark.py`** — `Shark`: position, heading, movement, wandering, wall-bouncing.
+  - **`targets.py`** — `Targets`: static food points placed on the map that a shark can steer toward and "eat."
+  - **`minnows.py`** — `Minnows`: reserved for the minnow entity/behavior; currently a stub.
+  - **`__init__.py`** — Re-exports `Shark`, `Targets` (and `Minnows` once implemented) so other modules can `from entities import ...` without knowing the internal file layout.
 - **`game.py`** — Entry point. Initializes pygame, creates entities, and runs the main loop (input handling, updates, drawing). Run with `uv run python game.py`.
-- **`viz/`** — Rendering only. Converts entity state into on-screen drawings (e.g. `renderer.py` draws the shark's body/fin). Has no simulation logic of its own.
+- **`viz/`** — Rendering only. Converts entity state into on-screen drawings (e.g. `renderer.py` draws the shark's body/fin and target markers). Has no simulation logic of its own.
 - **`policies/`** — Decision-making logic for how creatures choose actions (e.g. steering/AI behavior), separate from raw entity mechanics. Currently empty, reserved for upcoming behavior/policy code.
 - **`tests/`** — Automated tests for entities, policies, and rendering logic. Currently empty.
 - **`training/`** — Scripts for training or tuning creature behavior (e.g. reinforcement learning loops), separate from the interactive game runner. Currently empty.

@@ -3,6 +3,8 @@ import math
 import random
 from dataclasses import dataclass, field
 from config import WIDTH, HEIGHT
+from geometry import nearest_point
+from .targets import Targets
 
 
 @dataclass
@@ -21,8 +23,10 @@ class Shark:
     wander_heading: float = field(default_factory=lambda: random.uniform(0, 2 * math.pi))
     # Duration of time to go towards wandering direction/angle before changing directions
     _wander_timer: float = 0.0
+    # # How close (distance between shark center and target center) counts as "eaten".
+    # eat_radius: float = 25.0
 
-
+    # fall back when nothing to eat
     def choose_target_heading(self, dt: float) -> None:
         # dt is a non-negative float to represent time remaining
         # if _wander_timer minus frames per update is less than 0,
@@ -51,16 +55,39 @@ class Shark:
         # -3.2 radians, so instead snap -0.05 radians
         self.heading += max(-max_delta, min(max_delta, diff))
 
+
+    def seek_target_heading(self, targets: Targets) -> float | None:
+        # PSEUDOCODE -- ask geometry directly for the closest target point;
+        # Targets no longer has a nearest_to method to call.
+        # nearest = nearest_point(self.x, self.y, targets.positions)
+        # if nearest is None:
+        #     return None   # nothing left to chase
+        # tx, ty = nearest
+        # return math.atan2(ty - self.y, tx - self.x)
+        pass
+
+    # PSEUDOCODE -- signature changes from (self, dt) to (self, dt, targets=None):
+    # def update(self, dt: float, targets: Targets | None = None) -> None:
     def update(self, dt: float) -> None:
+        # PSEUDOCODE -- replace the choose_target_heading()/steer_toward() pair
+        # below with:
+        # target_heading = self.seek_target_heading(targets) if targets else None
+        # if target_heading is None:
+        #     self.choose_target_heading(dt)
+        #     target_heading = self.wander_heading
         # decide whether to nudge target direction angle this frame to a new target direction based on frames
         self.choose_target_heading(dt)
         # calculate allowed angle distance to turn towards target and set the sharks current facing position to new value
+        # PSEUDOCODE -- steer_toward(target_heading, dt) instead of self.wander_heading:
         self.steer_toward(self.wander_heading, dt)
         # turn the shark in that direction, travel in that new angle direction for self.speed for this frames elapsed time dt
         self.x += math.cos(self.heading) * self.speed * dt
         self.y += math.sin(self.heading) * self.speed * dt
         # check if you passed inner square wall boundary (i.e., touched wall)
         self._bounce_off_walls()
+        # PSEUDOCODE -- new, after the bounce check: eat anything now in range.
+        # if targets:
+        #     targets.check_eaten(self.x, self.y, self.eat_radius)
 
     def _bounce_off_walls(self) -> None:
         margin = self.length
@@ -87,7 +114,8 @@ class Shark:
             self.wander_heading = self.heading + random.uniform(-0.5, 0.5)
 
 
-#         PyGames Coordinates
+
+#         PyGames Coordinates (Wall's Diagram)
 # In PyGames, the y-axis increase downwards. The x-axis increase normally rightwards.
 # 
 # Turning Rules Explained:
