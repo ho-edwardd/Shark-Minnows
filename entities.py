@@ -37,8 +37,11 @@ class Shark:
         # calculate the difference between where the shark is currently facing (heading)
         # vs. 
         # the direction its trying to head towards (wander_heading)
-        # Firstly, take the difference to get the angle needed to turn.
-        diff = target_heading - self.heading
+        # Firstly, take the difference to get the angle needed to turn
+        # FIX: Added (diff + π) % 2π - π
+        # If heading = 0.1 and target_heading = 6.2, this prevents shark from turning 6.1 radians
+        # and doing a full rotation left when it only needs to head -0.18 radians right.
+        diff = (target_heading - self.heading + math.pi) % (2 * math.pi) - math.pi
         max_delta = self.max_turn_rate * dt
         self.heading += max(-max_delta, min(max_delta, diff))
 
