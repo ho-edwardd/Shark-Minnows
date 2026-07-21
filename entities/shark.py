@@ -16,7 +16,8 @@ class Shark:
     max_turn_rate: float = 2.5
     # Direction/angle entity is facing
     heading: float = 0.0
-    # Direction/angle the entity is heading towards/trying to face
+    # Set direction/angle the entity will be heading towards/trying to face
+    # Make it so each shark doesnt start the same way as well
     wander_heading: float = field(default_factory=lambda: random.uniform(0, 2 * math.pi))
     # Duration of time to go towards wandering direction/angle before changing directions
     _wander_timer: float = 0.0
@@ -42,14 +43,23 @@ class Shark:
         # If heading = 0.1 and target_heading = 6.2, this prevents shark from turning 6.1 radians
         # and doing a full rotation left when it only needs to head -0.18 radians right.
         diff = (target_heading - self.heading + math.pi) % (2 * math.pi) - math.pi
+        # maximum angle allowed to rotate per frame for smooth traveling
         max_delta = self.max_turn_rate * dt
+        # change direction of the shark by no more than smallest avaliable diff
+        # add -max_delta for safe guard against very large negative diffs
+        # i.e., max_delta = 0.05, but diff = -3.2, dont want shark to snap 
+        # -3.2 radians, so instead snap -0.05 radians
         self.heading += max(-max_delta, min(max_delta, diff))
 
     def update(self, dt: float) -> None:
+        # decide whether to nudge target direction angle this frame to a new target direction based on frames
         self.choose_target_heading(dt)
+        # calculate allowed angle distance to turn towards target and set the sharks current facing position to new value
         self.steer_toward(self.wander_heading, dt)
+        # turn the shark in that direction, travel in that new angle direction for self.speed for this frames elapsed time dt
         self.x += math.cos(self.heading) * self.speed * dt
         self.y += math.sin(self.heading) * self.speed * dt
+        # check if you passed inner square wall boundary (i.e., touched wall)
         self._bounce_off_walls()
 
     def _bounce_off_walls(self) -> None:
@@ -96,7 +106,3 @@ class Shark:
 #        5 -------------  
 #          0 1 2 3 4 5 6  x-axis
 #               Bottom
-
-
-#@dataclass
-#class Targets:
