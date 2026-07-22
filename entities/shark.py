@@ -3,7 +3,7 @@ import math
 import random
 from dataclasses import dataclass, field
 from config import WIDTH, HEIGHT
-from geometry import nearest_point
+from utility import nearest_point
 from .targets import Targets
 
 
@@ -27,7 +27,7 @@ class Shark:
     # eat_radius: float = 25.0
 
     # fall back when nothing to eat
-    def choose_target_heading(self, dt: float) -> None:
+    def choose_wander_heading(self, dt: float) -> None:
         # dt is a non-negative float to represent time remaining
         # if _wander_timer minus frames per update is less than 0,
         self._wander_timer -= dt
@@ -69,14 +69,14 @@ class Shark:
     # PSEUDOCODE -- signature changes from (self, dt) to (self, dt, targets=None):
     # def update(self, dt: float, targets: Targets | None = None) -> None:
     def update(self, dt: float) -> None:
-        # PSEUDOCODE -- replace the choose_target_heading()/steer_toward() pair
+        # PSEUDOCODE -- replace the choose_wander_heading()/steer_toward() pair
         # below with:
         # target_heading = self.seek_target_heading(targets) if targets else None
         # if target_heading is None:
-        #     self.choose_target_heading(dt)
+        #     self.choose_wander_heading(dt)
         #     target_heading = self.wander_heading
         # decide whether to nudge target direction angle this frame to a new target direction based on frames
-        self.choose_target_heading(dt)
+        self.choose_wander_heading(dt)
         # calculate allowed angle distance to turn towards target and set the sharks current facing position to new value
         # PSEUDOCODE -- steer_toward(target_heading, dt) instead of self.wander_heading:
         self.steer_toward(self.wander_heading, dt)

@@ -1,7 +1,7 @@
 from __future__ import annotations
 from dataclasses import dataclass, field
 from config import WIDTH, HEIGHT
-from geometry import distance_sq
+from utility import distance_sq
 import random
 
 
